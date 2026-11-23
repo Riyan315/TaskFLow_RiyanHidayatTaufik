@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { getTasks } from './api/taskApi'
 import Header from './components/Header'
 import DashboardView from './views/DashboardView'
 import CalendarView from './views/CalendarView'
@@ -15,6 +16,17 @@ function createId() {
 function App() {
   // FR-08: data tugas disimpan di array useState (tanpa mutasi langsung)
   const [tasks, setTasks] = useState([])
+
+  useEffect(() => {
+    getTasks()
+      .then((data) => {
+        setTasks(data)
+      })
+      .catch((error) => {
+        console.error('Gagal mengambil tugas:', error)
+      })
+  }, [])
+
   const [editingId, setEditingId] = useState(null)
   const [view, setView] = useState('dashboard')
   const mainRef = useRef(null)

@@ -1,0 +1,44 @@
+### GET - Mengambil semua tugas
+GET http://localhost:3000/tasks
+
+### POST - Menambahkan tugas baru
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "Membuat Backend TaskFlow",
+  "subject": "Pemrograman Web",
+  "deadline": "2026-11-30",
+  "priority": "Tinggi"
+}
+
+### GET - Mengambil semua tugas
+GET http://localhost:3000/tasks
+
+### PATCH - Mengubah status tugas
+PATCH http://localhost:3000/tasks/1
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+### DELETE - Menghapus tugas
+DELETE http://localhost:3000/tasks/1
+
+### GET - Memastikan tugas terhapus
+GET http://localhost:3000/tasks
+
+### TEST ERROR - Judul kosong
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "",
+  "subject": "Pemrograman Web",
+  "deadline": "2026-11-30",
+  "priority": "Tinggi"
+}
+
+### TEST ERROR - Tugas tidak ditemukan
+GET http://localhost:3000/tasks/999
