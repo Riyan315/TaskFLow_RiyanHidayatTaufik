@@ -7,58 +7,102 @@ import {
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { Task } from './entities/task.entity.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class TasksService {
-  private tasks: Task[] = [];
-  private nextId = 1;
+  constructor(private readonly prisma: PrismaService) {}
 
-  create(createTaskDto: CreateTaskDto): Task {
-    const existingTask = this.tasks.find(
-      (task) => task.title.toLowerCase() === createTaskDto.title.toLowerCase(),
-    );
+  private toTask(task: {
+    id: number;
+    title: string;
+    subject: string;
+    deadline: Date;
+    priority: string;
+    completed: boolean;
+  }): Task {
+    return {
+      ...task,
+      deadline: task.deadline.toISOString(),
+      priority: task.priority as Task['priority'],
+    };
+  }
+
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    const existingTask = await this.prisma.task.findFirst({
+      where: {
+        title: {
+          equals: createTaskDto.title,
+          mode: 'insensitive',
+        },
+      },
+    });
 
     if (existingTask) {
-      throw new ConflictException('Tugas dengan judul tersebut sudah ada');
+      throw new ConflictException(
+        'Tugas dengan judul tersebut sudah ada',
+      );
     }
 
-    const newTask: Task = {
-      id: this.nextId++,
-      ...createTaskDto,
-      completed: false,
-    };
+    const newTask = await this.prisma.task.create({
+      data: {
+        ...createTaskDto,
+        deadline: new Date(createTaskDto.deadline),
+        completed: false,
+      },
+    });
 
-    this.tasks.push(newTask);
-
-    return newTask;
+    return this.toTask(newTask);
   }
 
-  findAll(): Task[] {
-    return this.tasks;
+  async findAll(): Promise<Task[]> {
+    const tasks = await this.prisma.task.findMany();
+
+    return tasks.map((task) => this.toTask(task));
   }
 
-  findOne(id: number): Task {
-    const task = this.tasks.find((task) => task.id === id);
+  async findOne(id: number): Promise<Task> {
+    const task = await this.prisma.task.findUnique({
+      where: { id },
+    });
 
     if (!task) {
-      throw new NotFoundException(`Tugas dengan ID ${id} tidak ditemukan`);
+      throw new NotFoundException(
+        `Tugas dengan ID ${id} tidak ditemukan`,
+      );
     }
 
-    return task;
+    return this.toTask(task);
   }
 
-  update(id: number, updateTaskDto: UpdateTaskDto): Task {
-    const task = this.findOne(id);
+  async update(
+    id: number,
+    updateTaskDto: UpdateTaskDto,
+  ): Promise<Task> {
+    await this.findOne(id);
 
-    Object.assign(task, updateTaskDto);
+    const updatedTask = await this.prisma.task.update({
+      where: { id },
+      data: {
+        title: updateTaskDto.title,
+        subject: updateTaskDto.subject,
+        deadline: updateTaskDto.deadline
+          ? new Date(updateTaskDto.deadline)
+          : undefined,
+        priority: updateTaskDto.priority,
+        completed: updateTaskDto.completed,
+      },
+    });
 
-    return task;
+    return this.toTask(updatedTask);
   }
 
-  remove(id: number): { message: string } {
-    const task = this.findOne(id);
+  async remove(id: number): Promise<{ message: string }> {
+    const task = await this.findOne(id);
 
-    this.tasks = this.tasks.filter((item) => item.id !== id);
+    await this.prisma.task.delete({
+      where: { id },
+    });
 
     return {
       message: `Tugas "${task.title}" berhasil dihapus`,
