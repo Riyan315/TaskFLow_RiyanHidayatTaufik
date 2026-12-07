@@ -1,132 +1,332 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# TaskFlow Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+TaskFlow Backend adalah layanan REST API untuk mengelola tugas mahasiswa. Backend ini dikembangkan sebagai bagian dari **BAB 10 – Implementasi REST API + PostgreSQL + ORM (Prisma)**. API menyediakan operasi CRUD tugas dengan NestJS dan menyimpan data menggunakan PostgreSQL melalui Prisma ORM.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Teknologi yang Digunakan
 
-## Description
+| Teknologi | Fungsi |
+|---|---|
+| NestJS | Framework Node.js untuk menyusun aplikasi backend dan endpoint REST. |
+| TypeScript | Bahasa pemrograman bertipe yang digunakan untuk implementasi backend. |
+| PostgreSQL | Database relasional untuk menyimpan data tugas. |
+| Prisma ORM 6.19.0 | ORM yang menghubungkan kode aplikasi dengan PostgreSQL dan menjalankan operasi database. |
+| `class-validator` | Validasi data request melalui decorator pada DTO. |
+| REST Client | Ekstensi Visual Studio Code untuk mengirim request HTTP yang ditulis di `api-test.http`. |
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Struktur Folder
 
-## Project setup
+Berikut struktur backend yang relevan dengan implementasi:
 
-```bash
-$ npm install
+```text
+taskflow-backend/
+├── prisma/
+│   ├── migrations/
+│   │   ├── 20261207092213_init/
+│   │   │   └── migration.sql
+│   │   └── migration_lock.toml
+│   └── schema.prisma
+├── src/
+│   ├── prisma/
+│   │   ├── prisma.module.ts
+│   │   └── prisma.service.ts
+│   ├── tasks/
+│   │   ├── dto/
+│   │   │   ├── create-task.dto.ts
+│   │   │   └── update-task.dto.ts
+│   │   ├── entities/
+│   │   │   └── task.entity.ts
+│   │   ├── tasks.controller.ts
+│   │   ├── tasks.module.ts
+│   │   ├── tasks.service.ts
+│   │   ├── tasks.controller.spec.ts
+│   │   └── tasks.service.spec.ts
+│   ├── app.controller.ts
+│   ├── app.controller.spec.ts
+│   ├── app.module.ts
+│   ├── app.service.ts
+│   └── main.ts
+├── test/
+├── api-test.http
+├── tasks.http
+├── .env
+├── package.json
+├── package-lock.json
+└── README.md
 ```
 
-## Compile and run the project
+Tidak ditemukan file `.env.example`. File `.env` lokal memang tersedia di proyek, tetapi isinya tidak dicantumkan di dokumentasi agar kredensial tetap terlindungi.
 
-```bash
-# development
-$ npm run start
+## Persyaratan Sistem
 
-# watch mode
-$ npm run start:dev
+- Node.js dan npm. Versi minimum tidak ditetapkan pada `package.json`; gunakan versi yang kompatibel dengan NestJS dan TypeScript pada proyek.
+- PostgreSQL yang berjalan dan dapat diakses.
+- Visual Studio Code dengan ekstensi **REST Client** jika ingin menguji request melalui `api-test.http`.
+- Dependensi proyek, yang dapat dipasang menggunakan `npm install`.
 
-# production mode
-$ npm run start:prod
+Versi dependensi utama di `package.json`: NestJS `^12.0.1`, TypeScript `^6.0.2`, Prisma dan `@prisma/client` `6.19.0`, serta `class-validator` `^0.15.1`.
+
+## Instalasi dan Konfigurasi
+
+1. Clone repository dan masuk ke direktori backend:
+
+   ```bash
+   git clone https://github.com/Riyan315/TaskFLow_RiyanHidayatTaufik.git
+   cd TaskFLow_RiyanHidayatTaufik/taskflow-backend
+   ```
+
+2. Pasang dependensi:
+
+   ```bash
+   npm install
+   ```
+
+3. Buat database PostgreSQL bernama `taskflow_db`. Contoh melalui `psql`:
+
+   ```sql
+   CREATE DATABASE taskflow_db;
+   ```
+
+4. Buat atau perbarui file `.env` di root `taskflow-backend` dengan URL database berikut. Ganti `YOUR_PASSWORD` dengan password PostgreSQL lokal Anda; jangan masukkan kredensial nyata ke dokumentasi atau repository:
+
+   ```env
+   DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/taskflow_db?schema=public"
+   ```
+
+5. Pastikan `DATABASE_URL` tersedia pada environment proses server. Kode aplikasi tidak memuat `.env` secara eksplisit (misalnya melalui `@nestjs/config` atau `dotenv`), sehingga Prisma CLI dapat menggunakan `.env`, tetapi server perlu menerima variabel tersebut dari environment. Contoh untuk PowerShell pada terminal yang sama:
+
+   ```powershell
+   $env:DATABASE_URL = "postgresql://postgres:YOUR_PASSWORD@localhost:5432/taskflow_db?schema=public"
+   ```
+
+6. Generate Prisma Client dan terapkan migrasi:
+
+   ```bash
+   npx prisma generate
+   npx prisma migrate dev
+   ```
+
+7. Jalankan backend:
+
+   ```bash
+   npm run start:dev
+   ```
+
+Server mendengarkan pada port dari environment `PORT`, atau `3000` jika variabel tersebut tidak diatur. Endpoint di dokumentasi ini menggunakan `http://localhost:3000`.
+
+## Database dan Prisma ORM
+
+Prisma ORM menyediakan akses bertipe dari aplikasi ke database. Pada proyek ini, Prisma Client digunakan untuk operasi baca, tambah, ubah, dan hapus pada PostgreSQL.
+
+`prisma/schema.prisma` menentukan provider PostgreSQL, sumber `DATABASE_URL`, generator Prisma Client, dan model `Task`. Migrasi awal pada `prisma/migrations/20261207092213_init/` membuat tabel `"Task"` dengan kolom sesuai model.
+
+| Field | Tipe Prisma | Keterangan |
+|---|---|---|
+| `id` | `Int` | Primary key, bertambah otomatis (`autoincrement`). |
+| `title` | `String` | Judul tugas, disimpan sebagai teks dan wajib ada di database. |
+| `subject` | `String` | Nama mata kuliah, disimpan sebagai teks dan wajib ada di database. |
+| `deadline` | `DateTime` | Tanggal dan waktu tenggat, wajib ada di database. |
+| `priority` | `String` | Nilai prioritas tugas. DTO membatasi nilai request ke `Rendah`, `Sedang`, atau `Tinggi`. |
+| `completed` | `Boolean` | Status penyelesaian, default database `false`. |
+
+Migrasi mencatat perubahan struktur database sehingga skema PostgreSQL dapat diselaraskan dengan model Prisma. Perintah `npx prisma migrate dev` menerapkan migrasi yang tersedia saat pengembangan.
+
+## REST API
+
+Semua endpoint tugas menggunakan awalan `/tasks`. ID pada parameter URL harus berupa bilangan bulat. Deadline dikirim sebagai string tanggal yang valid; respons mengembalikan deadline dalam format ISO.
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| `POST` | `/tasks` | Membuat tugas baru. |
+| `GET` | `/tasks` | Mengambil seluruh tugas. |
+| `GET` | `/tasks/:id` | Mengambil tugas berdasarkan ID. |
+| `PATCH` | `/tasks/:id` | Memperbarui satu atau lebih field tugas. |
+| `DELETE` | `/tasks/:id` | Menghapus tugas. |
+
+### Membuat tugas
+
+`POST /tasks` menerima `title`, `subject`, `deadline`, dan `priority`. Backend menetapkan `completed` ke `false` ketika tugas dibuat.
+
+Request:
+
+```http
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "Belajar Prisma ORM",
+  "subject": "Pemrograman Web",
+  "deadline": "2026-12-15T00:00:00.000Z",
+  "priority": "Tinggi"
+}
 ```
 
-## Run tests
+Contoh response sukses:
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```json
+{
+  "id": 1,
+  "title": "Belajar Prisma ORM",
+  "subject": "Pemrograman Web",
+  "deadline": "2026-12-15T00:00:00.000Z",
+  "priority": "Tinggi",
+  "completed": false
+}
 ```
 
-## Deployment
+### Mengambil seluruh tugas
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+`GET /tasks` tidak memerlukan parameter atau request body. Response berupa array tugas; apabila belum ada data, hasilnya array kosong.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Request:
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```http
+GET http://localhost:3000/tasks
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Contoh response:
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
+```json
+[
+  {
+    "id": 1,
+    "title": "Belajar Prisma ORM",
+    "subject": "Pemrograman Web",
+    "deadline": "2026-12-15T00:00:00.000Z",
+    "priority": "Tinggi",
+    "completed": false
+  }
+]
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+### Mengambil tugas berdasarkan ID
 
-Or do it by hand:
+`GET /tasks/:id` memerlukan ID bilangan bulat pada URL dan tidak menerima request body.
 
-```bash
-$ npm install @nestjs/observe
+Request:
+
+```http
+GET http://localhost:3000/tasks/1
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+Response sukses berupa satu objek tugas dengan bentuk field yang sama seperti objek di response daftar tugas.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+### Memperbarui tugas
 
-## Resources
+`PATCH /tasks/:id` memerlukan ID bilangan bulat. Body dapat berisi sebagian field `title`, `subject`, `deadline`, dan `priority`; `completed` juga dapat diperbarui sebagai boolean.
 
-Check out a few resources that may come in handy when working with NestJS:
+Request:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```http
+PATCH http://localhost:3000/tasks/1
+Content-Type: application/json
 
-## Support
+{
+  "completed": true
+}
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Response sukses berupa objek tugas yang telah diperbarui.
 
-## Stay in touch
+### Menghapus tugas
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+`DELETE /tasks/:id` memerlukan ID bilangan bulat dan tidak menerima request body.
 
-## License
+Request:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```http
+DELETE http://localhost:3000/tasks/1
+```
+
+Response sukses:
+
+```json
+{
+  "message": "Tugas \"Belajar Prisma ORM\" berhasil dihapus"
+}
+```
+
+## Validasi dan Penanganan Error
+
+Validasi request dilakukan dengan DTO dan global `ValidationPipe`. Pipe dikonfigurasi untuk mengubah tipe yang sesuai, menolak properti yang tidak dikenal, dan menghapus properti yang tidak termasuk DTO.
+
+- `title` wajib berupa string, tidak boleh kosong, dan maksimal 100 karakter.
+- `subject` wajib berupa string dan tidak boleh kosong.
+- `deadline` wajib berupa string tanggal yang valid.
+- `priority` wajib bernilai `Rendah`, `Sedang`, atau `Tinggi`.
+- `completed` pada request pembaruan bersifat opsional dan, jika diberikan, harus berupa boolean.
+- Body `POST` menerima field yang didefinisikan pada DTO pembuatan; `completed` tidak termasuk field tersebut dan ditolak sebagai properti yang tidak dikenal.
+- ID URL dikonversi menggunakan `ParseIntPipe`; ID yang bukan bilangan bulat ditolak.
+
+Penanganan yang tersedia pada implementasi:
+
+| Kondisi | Penanganan |
+|---|---|
+| Tugas dengan ID yang diminta tidak ditemukan | `NotFoundException` dengan pesan bahwa tugas dengan ID tersebut tidak ditemukan. |
+| Membuat tugas dengan judul yang sudah digunakan (pemeriksaan tidak peka huruf besar/kecil) | `ConflictException` dengan pesan `Tugas dengan judul tersebut sudah ada`. |
+| Request tidak memenuhi validasi DTO atau parameter ID bukan bilangan bulat | Ditolak oleh `ValidationPipe` atau `ParseIntPipe` NestJS. |
+
+Pemeriksaan duplikasi judul dilakukan saat pembuatan tugas.
+
+## Pengujian REST API dengan REST Client
+
+1. Buka folder `taskflow-backend` di Visual Studio Code.
+2. Pasang ekstensi **REST Client** jika belum tersedia.
+3. Buka `api-test.http`.
+4. Pastikan backend berjalan dan `DATABASE_URL` telah tersedia untuk proses server.
+5. Klik **Send Request** yang muncul di atas request untuk menjalankannya dan melihat response.
+
+File `api-test.http` berisi contoh request untuk kelima operasi. Di bawah ini adalah contoh yang dapat digunakan; gunakan ID tugas yang tersedia di database untuk request berdasarkan ID, pembaruan, dan penghapusan.
+
+```http
+### POST - Membuat tugas
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "Belajar Prisma ORM",
+  "subject": "Pemrograman Web",
+  "deadline": "2026-12-15T00:00:00.000Z",
+  "priority": "Tinggi"
+}
+
+### GET - Mengambil seluruh tugas
+GET http://localhost:3000/tasks
+
+### GET - Mengambil tugas berdasarkan ID
+GET http://localhost:3000/tasks/1
+
+### PATCH - Mengubah tugas
+PATCH http://localhost:3000/tasks/1
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+### DELETE - Menghapus tugas
+DELETE http://localhost:3000/tasks/1
+```
+
+## Persistensi Data
+
+Operasi pada `TasksService` menggunakan Prisma Client untuk membaca dan menulis data ke PostgreSQL. Data disimpan dalam tabel database, bukan hanya dalam array sementara di memori aplikasi. Karena itu, data yang sudah berhasil disimpan berada di database dan tetap tersedia ketika server NestJS dihentikan lalu dijalankan kembali, selama database dan konfigurasi koneksinya tetap tersedia.
+
+## Perintah Proyek
+
+Jalankan perintah berikut dari root `taskflow-backend`:
+
+| Perintah | Fungsi |
+|---|---|
+| `npm install` | Memasang dependensi proyek. |
+| `npx prisma generate` | Menghasilkan Prisma Client dari `schema.prisma`. |
+| `npx prisma migrate dev` | Menerapkan migrasi database untuk pengembangan. |
+| `npm run start:dev` | Menjalankan server NestJS dalam mode watch. |
+| `npm run build` | Membangun aplikasi NestJS. |
+| `npm test` | Menjalankan unit test dengan Vitest. |
+| `npm run test:e2e` | Menjalankan test end-to-end dengan konfigurasi Vitest e2e. |
+
+## Hasil Implementasi
+
+Backend ini mengintegrasikan NestJS dengan PostgreSQL melalui Prisma ORM, menyediakan endpoint CRUD untuk tugas, menerapkan validasi request melalui DTO, serta menyediakan file REST Client untuk pengujian endpoint. Struktur database dan migrasi awal tersedia di direktori `prisma/`.
+
+Dokumentasi ini merangkum implementasi yang ditemukan pada kode. Pengujian langsung terhadap database PostgreSQL dan verifikasi persistensi setelah restart tidak dilakukan sebagai bagian dari penyusunan README.

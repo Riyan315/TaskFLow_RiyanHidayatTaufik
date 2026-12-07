@@ -9,18 +9,20 @@ import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { Task } from './entities/task.entity.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
+type TaskRecord = {
+  id: number;
+  title: string;
+  subject: string;
+  deadline: Date;
+  priority: string;
+  completed: boolean;
+};
+
 @Injectable()
 export class TasksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private toTask(task: {
-    id: number;
-    title: string;
-    subject: string;
-    deadline: Date;
-    priority: string;
-    completed: boolean;
-  }): Task {
+  private toTask(task: TaskRecord): Task {
     return {
       ...task,
       deadline: task.deadline.toISOString(),
@@ -58,7 +60,7 @@ export class TasksService {
   async findAll(): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany();
 
-    return tasks.map((task) => this.toTask(task));
+    return tasks.map((task: TaskRecord) => this.toTask(task));
   }
 
   async findOne(id: number): Promise<Task> {
