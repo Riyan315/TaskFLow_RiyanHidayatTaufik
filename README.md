@@ -1,186 +1,117 @@
-# TaskFLow_RiyanHidayatTaufik
-# TaskFlow – Student Task Management
+# TaskFlow
 
-TaskFlow adalah aplikasi manajemen tugas mahasiswa berbasis web yang dirancang untuk membantu mahasiswa mengelola tugas kuliah, memantau deadline, menentukan prioritas, dan melihat progres penyelesaian tugas.
+TaskFlow adalah aplikasi manajemen tugas berbasis web yang membantu pengguna mengelola tugas perkuliahan, menentukan prioritas, dan memantau penyelesaian tugas.
 
-##  Teknologi yang Digunakan
+## Teknologi yang Digunakan
 
 ### Frontend
-- React.js
+- React
 - Vite
 - JavaScript
-- CSS
 
 ### Backend
 - NestJS
 - TypeScript
-- Class Validator
-- REST API
-- In-memory Array (penyimpanan sementara)
+- Prisma ORM
+- PostgreSQL
+- JWT (JSON Web Token)
+- bcrypt
+- Helmet
 
-##  Fitur Aplikasi
+## Fitur Aplikasi
 
-- Dashboard untuk melihat ringkasan tugas.
-- Menambahkan tugas baru.
-- Mengedit informasi tugas.
-- Mengubah status tugas menjadi selesai.
-- Menghapus tugas.
-- Melihat daftar tugas berdasarkan deadline.
-- Menentukan tingkat prioritas tugas.
-- Kalender tugas.
-- Halaman tugas yang telah selesai.
+- Registrasi akun pengguna.
+- Login dan autentikasi menggunakan JWT.
+- Password disimpan dalam bentuk hash menggunakan bcrypt.
+- Dashboard untuk menampilkan daftar tugas.
+- Menambahkan, mengubah, dan menghapus tugas.
+- Pengelolaan tugas berdasarkan akun pengguna.
+- Proteksi endpoint menggunakan JWT Guard.
+- Security headers menggunakan Helmet.
 
-##  Struktur Proyek
+## Struktur Proyek
 
 ```text
-TaskFlow/
-│
+TaskFLow_RiyanHidayatTaufik/
 ├── taskflow-frontend/
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── taskApi.js
-│   │   ├── components/
-│   │   ├── views/
-│   │   └── App.jsx
-│   └── package.json
-│
+│   └── src/
 ├── taskflow-backend/
-│   ├── src/
-│   │   ├── tasks/
-│   │   │   ├── dto/
-│   │   │   ├── entities/
-│   │   │   ├── tasks.controller.ts
-│   │   │   ├── tasks.service.ts
-│   │   │   └── tasks.module.ts
-│   │   ├── app.module.ts
-│   │   └── main.ts
-│   └── package.json
-│
+│   ├── prisma/
+│   └── src/
 └── README.md
 ```
 
-##  Cara Menjalankan Aplikasi
+## Persyaratan
 
-Pastikan Node.js dan npm sudah terinstal.
+- Node.js
+- npm
+- PostgreSQL
 
-### 1. Menjalankan Backend
+## Cara Menjalankan Backend
 
-Buka terminal dan masuk ke folder backend:
+Masuk ke folder backend:
 
 ```bash
 cd taskflow-backend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Jalankan server:
+Buat file `.env` berdasarkan konfigurasi lokal:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/taskflow_db"
+JWT_SECRET="GANTI_DENGAN_SECRET_RANDOM"
+FRONTEND_URL="http://localhost:5173"
+```
+
+Jalankan migrasi database dan aplikasi:
 
 ```bash
+npx prisma migrate dev
+npx prisma generate
 npm run start:dev
 ```
 
 Backend berjalan pada:
 
-```text
-http://localhost:3000
-```
+`http://localhost:3000`
 
-### 2. Menjalankan Frontend
+## Cara Menjalankan Frontend
 
-Buka terminal baru dan masuk ke folder frontend:
+Buka terminal baru:
 
 ```bash
 cd taskflow-frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Jalankan aplikasi:
-
-```bash
 npm run dev
 ```
 
-Buka alamat frontend yang ditampilkan Vite, biasanya:
+Frontend berjalan pada:
 
-```text
-http://localhost:5173
-```
+`http://localhost:5173`
 
-## 🔌 API Endpoints
+## Endpoint Autentikasi
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| GET | `/tasks` | Mengambil semua tugas |
-| GET | `/tasks/:id` | Mengambil tugas berdasarkan ID |
-| POST | `/tasks` | Menambahkan tugas |
-| PATCH | `/tasks/:id` | Memperbarui tugas |
-| DELETE | `/tasks/:id` | Menghapus tugas |
+| POST | `/auth/register` | Registrasi pengguna |
+| POST | `/auth/login` | Login pengguna |
 
-### Contoh Request POST
+Endpoint `/tasks` memerlukan autentikasi JWT melalui header:
 
-```json
-{
-  "title": "Membuat Backend TaskFlow",
-  "subject": "Pemrograman Web",
-  "deadline": "2026-11-30",
-  "priority": "Tinggi"
-}
+```http
+Authorization: Bearer <accessToken>
 ```
 
-### Contoh Response
+## Keamanan
 
-```json
-{
-  "id": 1,
-  "title": "Membuat Backend TaskFlow",
-  "subject": "Pemrograman Web",
-  "deadline": "2026-11-30",
-  "priority": "Tinggi",
-  "completed": false
-}
-```
+- Password pengguna di-hash menggunakan bcrypt.
+- Autentikasi menggunakan JWT.
+- Endpoint tugas dilindungi JWT Guard.
+- Akses data tugas dibatasi berdasarkan identitas pengguna.
+- Helmet digunakan untuk menambahkan HTTP security headers.
+- Prisma ORM digunakan untuk mengakses database melalui query terstruktur.
 
-##  Validasi dan Error Handling
+## Repository
 
-Backend menggunakan DTO dan `class-validator` untuk memvalidasi data yang diterima.
-
-Beberapa aturan validasi:
-- Judul tugas wajib diisi.
-- Judul tugas maksimal 100 karakter.
-- Mata kuliah wajib diisi.
-- Deadline harus berupa tanggal yang valid.
-- Prioritas harus berupa Rendah, Sedang, atau Tinggi.
-
-Skenario error yang ditangani:
-- HTTP 400 – Bad Request: data yang dikirim tidak valid.
-- HTTP 404 – Not Found: tugas dengan ID yang diminta tidak ditemukan.
-- HTTP 409 – Conflict: judul tugas sudah digunakan.
-
-##  Penyimpanan Data
-
-Saat ini backend menggunakan in-memory array sebagai media penyimpanan data sementara. Data akan kembali kosong ketika server backend dihentikan atau direstart.
-
-##  Pengujian API
-
-Pengujian endpoint dilakukan menggunakan REST Client pada Visual Studio Code dengan file `tasks.http`.
-
-Pengujian meliputi:
-- Create Task
-- Read Tasks
-- Update Task
-- Delete Task
-- Validasi input tidak valid
-- Penanganan data yang tidak ditemukan
-
----
-
-**TaskFlow – Manage Your Tasks, Organize Your Future.**
+GitHub: https://github.com/Riyan315/TaskFLow_RiyanHidayatTaufik

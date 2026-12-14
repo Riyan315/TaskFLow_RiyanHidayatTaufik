@@ -132,6 +132,16 @@ Migrasi mencatat perubahan struktur database sehingga skema PostgreSQL dapat dis
 
 ## REST API
 
+### Autentikasi dan akses tugas
+
+`POST /auth/register` menerima `email` dan `password` (minimal 8 karakter) dan membuat akun dengan password bcrypt. `POST /auth/login` menerima field yang sama dan mengembalikan `accessToken` JWT. `JWT_SECRET` harus tersedia pada environment proses backend; jangan menyimpan atau membagikan nilainya di repository.
+
+Semua endpoint `/tasks` memerlukan header `Authorization: Bearer <accessToken>`. Backend memeriksa JWT, mengambil `userId` dari token, dan membatasi daftar, baca, ubah, serta hapus tugas ke pemiliknya. Pemeriksaan judul duplikat juga hanya berlaku dalam akun yang sama. Data lama dengan `userId` kosong tetap berada di database, tetapi tidak muncul pada akun baru. Tidak ada schema atau data yang di-reset oleh perubahan ini.
+
+Helmet menambahkan HTTP security headers. CORS menerima origin dari `FRONTEND_URL`, dengan default `http://localhost:5173` untuk Vite lokal. Atur `FRONTEND_URL` untuk origin frontend lain.
+
+Token disimpan di `sessionStorage` frontend, dikirim hanya sebagai Bearer header, dan dihapus saat logout atau saat API mengembalikan 401. `sessionStorage` membatasi persistensi ke sesi tab, tetapi masih dapat dibaca JavaScript same-origin; gunakan HTTPS dan pertahankan perlindungan terhadap XSS. Untuk produksi dengan perlindungan lebih kuat, pertimbangkan migrasi ke cookie `HttpOnly`/`SameSite` beserta perlindungan CSRF. Logout menghapus token dari browser; karena access token adalah JWT stateless, token yang sebelumnya disalin tetap berlaku sampai kedaluwarsa (satu hari).
+
 Semua endpoint tugas menggunakan awalan `/tasks`. ID pada parameter URL harus berupa bilangan bulat. Deadline dikirim sebagai string tanggal yang valid; respons mengembalikan deadline dalam format ISO.
 
 | Method | Endpoint | Fungsi |

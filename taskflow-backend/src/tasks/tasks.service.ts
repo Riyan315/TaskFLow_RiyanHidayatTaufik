@@ -24,15 +24,22 @@ export class TasksService {
 
   private toTask(task: TaskRecord): Task {
     return {
-      ...task,
+      id: task.id,
+      title: task.title,
+      subject: task.subject,
       deadline: task.deadline.toISOString(),
       priority: task.priority as Task['priority'],
+      completed: task.completed,
     };
   }
 
-  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+  async create(
+  createTaskDto: CreateTaskDto,
+  userId: number,
+  ): Promise<Task> {
     const existingTask = await this.prisma.task.findFirst({
       where: {
+        userId,
         title: {
           equals: createTaskDto.title,
           mode: 'insensitive',
@@ -46,26 +53,33 @@ export class TasksService {
       );
     }
 
-    const newTask = await this.prisma.task.create({
-      data: {
-        ...createTaskDto,
-        deadline: new Date(createTaskDto.deadline),
-        completed: false,
-      },
-    });
+const newTask = await this.prisma.task.create({
+  data: {
+    title: createTaskDto.title,
+    subject: createTaskDto.subject,
+    deadline: new Date(createTaskDto.deadline),
+    priority: createTaskDto.priority,
+    completed: false,
+    userId,
+  },
+});
 
     return this.toTask(newTask);
   }
 
-  async findAll(): Promise<Task[]> {
-    const tasks = await this.prisma.task.findMany();
+  async findAll(userId: number): Promise<Task[]> {
+  const tasks = await this.prisma.task.findMany({
+    where: {
+      userId: userId,
+    },
+  });
 
-    return tasks.map((task: TaskRecord) => this.toTask(task));
-  }
+  return tasks.map((task: TaskRecord) => this.toTask(task));
+}
 
-  async findOne(id: number): Promise<Task> {
+  async findOne(id: number, userId: number): Promise<Task> {
     const task = await this.prisma.task.findUnique({
-      where: { id },
+      where: { id, userId },
     });
 
     if (!task) {
@@ -80,11 +94,12 @@ export class TasksService {
   async update(
     id: number,
     updateTaskDto: UpdateTaskDto,
+    userId: number,
   ): Promise<Task> {
-    await this.findOne(id);
+    await this.findOne(id, userId);
 
     const updatedTask = await this.prisma.task.update({
-      where: { id },
+      where: { id, userId },
       data: {
         title: updateTaskDto.title,
         subject: updateTaskDto.subject,
@@ -99,11 +114,11 @@ export class TasksService {
     return this.toTask(updatedTask);
   }
 
-  async remove(id: number): Promise<{ message: string }> {
-    const task = await this.findOne(id);
+  async remove(id: number, userId: number): Promise<{ message: string }> {
+    const task = await this.findOne(id, userId);
 
     await this.prisma.task.delete({
-      where: { id },
+      where: { id, userId },
     });
 
     return {

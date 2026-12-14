@@ -23,6 +23,7 @@ function TaskForm({ initialTask, onSubmit, onCancel }) {
   const isEditing = Boolean(initialTask)
   const [form, setForm] = useState(() => toFormValues(initialTask))
   const [errors, setErrors] = useState({})
+  const [submitError, setSubmitError] = useState('')
 
   const formRef = useRef(null)
   const titleRef = useRef(null)
@@ -45,6 +46,7 @@ function TaskForm({ initialTask, onSubmit, onCancel }) {
   const handleChange = (event) => {
     const { name, value } = event.target
     setForm((prev) => ({ ...prev, [name]: value }))
+    setSubmitError('')
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }))
     }
@@ -59,7 +61,7 @@ function TaskForm({ initialTask, onSubmit, onCancel }) {
     return next
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const nextErrors = validate()
     setErrors(nextErrors)
@@ -77,13 +79,18 @@ function TaskForm({ initialTask, onSubmit, onCancel }) {
       return
     }
 
-    onSubmit({
-      title: form.title.trim(),
-      course: form.course.trim(),
-      deadline: form.deadline,
-      priority: form.priority,
-    })
-    if (!isEditing) setForm(EMPTY_FORM)
+    setSubmitError('')
+    try {
+      await onSubmit({
+        title: form.title.trim(),
+        course: form.course.trim(),
+        deadline: form.deadline,
+        priority: form.priority,
+      })
+      if (!isEditing) setForm(EMPTY_FORM)
+    } catch (requestError) {
+      setSubmitError(requestError.message)
+    }
   }
 
   return (
@@ -154,6 +161,7 @@ function TaskForm({ initialTask, onSubmit, onCancel }) {
           </button>
         )}
       </div>
+      {submitError && <p className="field__error" role="alert">{submitError}</p>}
     </form>
   )
 }

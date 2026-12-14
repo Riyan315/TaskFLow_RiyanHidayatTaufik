@@ -39,6 +39,23 @@
   gap: 4px;
 }
 
+.header__logout {
+  margin-left: auto;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.header__logout:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
 .header__link {
   padding: 6px 12px;
   background: transparent;
@@ -86,6 +103,80 @@
 
 .view[hidden] {
   display: none;
+}
+
+/* ---------- Authentication ---------- */
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: 32px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.auth-card__brand {
+  margin-bottom: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.auth-card__title {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.auth-card__description {
+  margin-bottom: 24px;
+  color: var(--color-text-secondary);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-message {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.auth-message--error {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.auth-card__switch {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.auth-card__switch button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.app-error {
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 /* ---------- Summary ---------- */

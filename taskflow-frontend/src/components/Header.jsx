@@ -4,7 +4,7 @@ const NAV_ITEMS = [
   { id: 'selesai', label: 'Tugas Selesai' },
 ]
 
-function Header({ view, onNavigate }) {
+function Header({ view, onNavigate, onLogout }) {
   return (
     <header className="header">
       <button
@@ -30,6 +30,9 @@ function Header({ view, onNavigate }) {
           )
         })}
       </nav>
+      <button type="button" className="header__logout" onClick={onLogout}>
+        Keluar
+      </button>
     </header>
   )
 }

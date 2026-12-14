@@ -1,56 +1,45 @@
 
-const API_URL = 'http://localhost:3000/tasks'
+import { request } from './http'
 
-export async function getTasks() {
-  const response = await fetch(API_URL)
-
-  if (!response.ok) {
-    throw new Error('Gagal mengambil data tugas')
+function toDashboardTask(task) {
+  return {
+    ...task,
+    course: task.subject,
+    deadline: task.deadline.slice(0, 10),
   }
-
-  return response.json()
 }
 
-export async function createTask(task) {
-  const response = await fetch(API_URL, {
+function toApiTask(task) {
+  const { course, ...fields } = task
+  return { ...fields, subject: course }
+}
+
+export async function getTasks(token) {
+  const tasks = await request('/tasks', { token })
+  return tasks.map(toDashboardTask)
+}
+
+export async function createTask(task, token) {
+  const createdTask = await request('/tasks', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(task),
+    token,
+    body: toApiTask(task),
   })
-
-  if (!response.ok) {
-    throw new Error('Gagal menambahkan tugas')
-  }
-
-  return response.json()
+  return toDashboardTask(createdTask)
 }
 
-export async function updateTask(id, task) {
-  const response = await fetch(`${API_URL}/${id}`, {
+export async function updateTask(id, task, token) {
+  const updatedTask = await request(`/tasks/${id}`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(task),
+    token,
+    body: toApiTask(task),
   })
-
-  if (!response.ok) {
-    throw new Error('Gagal memperbarui tugas')
-  }
-
-  return response.json()
+  return toDashboardTask(updatedTask)
 }
 
-export async function deleteTask(id) {
-  const response = await fetch(`${API_URL}/${id}`, {
+export async function deleteTask(id, token) {
+  return request(`/tasks/${id}`, {
     method: 'DELETE',
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error('Gagal menghapus tugas')
-  }
-
-  return response.json()
 }

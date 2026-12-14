@@ -1,31 +1,52 @@
 import { useEffect, useRef, useState } from 'react'
-import { getTasks } from './api/taskApi'
+import { clearAccessToken, readAccessToken } from './api/authApi'
+import { createTask, deleteTask, getTasks, updateTask } from './api/taskApi'
 import Header from './components/Header'
+import AuthPage from './views/AuthPage'
 import DashboardView from './views/DashboardView'
 import CalendarView from './views/CalendarView'
 import CompletedView from './views/CompletedView'
 import './App.css'
 
-function createId() {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID()
-  }
-  return `${Date.now()}-${Math.random().toString(16).slice(2)}`
-}
-
 function App() {
-  // FR-08: data tugas disimpan di array useState (tanpa mutasi langsung)
+  const [token, setToken] = useState(readAccessToken)
   const [tasks, setTasks] = useState([])
+  const [isLoading, setIsLoading] = useState(() => Boolean(readAccessToken()))
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [authMode, setAuthMode] = useState('login')
 
   useEffect(() => {
-    getTasks()
+    if (!token) return undefined
+
+    let active = true
+    getTasks(token)
       .then((data) => {
-        setTasks(data)
+        if (active) {
+          setTasks(data)
+          setError('')
+        }
       })
-      .catch((error) => {
-        console.error('Gagal mengambil tugas:', error)
+      .catch((requestError) => {
+        if (!active) return
+        if (requestError.status === 401) {
+          clearAccessToken()
+          setToken(null)
+          setTasks([])
+          setIsLoading(false)
+          setAuthMode('login')
+          setNotice('Sesi Anda berakhir. Silakan masuk kembali.')
+        } else {
+          setError(requestError.message)
+        }
       })
-  }, [])
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [token])
 
   const [editingId, setEditingId] = useState(null)
   const [view, setView] = useState('dashboard')
@@ -41,46 +62,100 @@ function App() {
     requestAnimationFrame(() => mainRef.current?.focus())
   }
 
-  const handleAddTask = (newTask) => {
-    setTasks((prev) => [{ id: createId(), completed: false, ...newTask }, ...prev])
+  const handleRequestError = (requestError) => {
+    if (requestError.status === 401) {
+      clearAccessToken()
+      setToken(null)
+      setTasks([])
+      setIsLoading(false)
+      setAuthMode('login')
+      setNotice('Sesi Anda berakhir. Silakan masuk kembali.')
+      return
+    }
+    setError(requestError.message)
   }
 
-  const handleUpdateTask = (updatedTask) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === editingId ? { ...task, ...updatedTask } : task,
-      ),
-    )
-    setEditingId(null)
+  const updateTaskStatus = async (id, completed) => {
+    try {
+      const updatedTask = await updateTask(id, { completed: Boolean(completed) }, token)
+      setTasks((previous) =>
+        previous.map((task) => (task.id === id ? updatedTask : task)),
+      )
+      setError('')
+    } catch (requestError) {
+      handleRequestError(requestError)
+    }
   }
 
-  // Status selalu ditulis eksplisit (true/false), tidak pernah dibalik dari nilai lama.
-  // Dengan begitu render ulang, filter, atau pindah halaman tidak bisa mengubah status.
-  const updateTaskStatus = (id, completed) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, completed: Boolean(completed) } : task,
-      ),
-    )
-  }
-
-  // Edit selalu dilakukan di form Dashboard.
   const handleEditTask = (id) => {
     setEditingId(id)
     if (view !== 'dashboard') setView('dashboard')
   }
 
-  const handleDeleteTask = (id) => {
-    setTasks((prev) => prev.filter((task) => task.id !== id))
-    if (editingId === id) setEditingId(null)
+  const handleDeleteTask = async (id) => {
+    try {
+      await deleteTask(id, token)
+      setTasks((previous) => previous.filter((task) => task.id !== id))
+      if (editingId === id) setEditingId(null)
+      setError('')
+    } catch (requestError) {
+      handleRequestError(requestError)
+    }
   }
 
-  const handleSubmitTask = (values) => {
-    if (editingTask) {
-      handleUpdateTask(values)
-    } else {
-      handleAddTask(values)
+  const handleSubmitTask = async (values) => {
+    try {
+      if (editingTask) {
+        const updatedTask = await updateTask(editingTask.id, values, token)
+        setTasks((previous) =>
+          previous.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+        )
+        setEditingId(null)
+      } else {
+        const createdTask = await createTask(values, token)
+        setTasks((previous) => [createdTask, ...previous])
+      }
+      setError('')
+    } catch (requestError) {
+      if (requestError.status === 401) handleRequestError(requestError)
+      throw requestError
     }
+  }
+
+  const handleLogout = () => {
+    clearAccessToken()
+    setToken(null)
+    setTasks([])
+    setIsLoading(false)
+    setEditingId(null)
+    setView('dashboard')
+    setError('')
+    setNotice('')
+    setAuthMode('login')
+  }
+
+  const handleAuthenticated = (accessToken) => {
+    setNotice('')
+    setError('')
+    setIsLoading(true)
+    setToken(accessToken)
+  }
+
+  const handleRegistered = () => {
+    setAuthMode('login')
+    setNotice('Registrasi berhasil. Silakan masuk dengan akun Anda.')
+  }
+
+  if (!token) {
+    return (
+      <AuthPage
+        mode={authMode}
+        onModeChange={setAuthMode}
+        notice={notice}
+        onAuthenticated={handleAuthenticated}
+        onRegistered={handleRegistered}
+      />
+    )
   }
 
   const sharedTaskProps = {
@@ -93,25 +168,32 @@ function App() {
 
   return (
     <div className="app">
-      <Header view={view} onNavigate={handleNavigate} />
+      <Header view={view} onNavigate={handleNavigate} onLogout={handleLogout} />
 
       <main className="dashboard" id="main" tabIndex={-1} ref={mainRef}>
-        <div className="view" hidden={view !== 'dashboard'}>
-          <DashboardView
-            {...sharedTaskProps}
-            editingTask={editingTask}
-            onSubmitTask={handleSubmitTask}
-            onCancelEdit={() => setEditingId(null)}
-          />
-        </div>
+        {error && <p className="app-error" role="alert">{error}</p>}
+        {isLoading ? (
+          <p role="status">Memuat tugas...</p>
+        ) : (
+          <>
+            <div className="view" hidden={view !== 'dashboard'}>
+              <DashboardView
+                {...sharedTaskProps}
+                editingTask={editingTask}
+                onSubmitTask={handleSubmitTask}
+                onCancelEdit={() => setEditingId(null)}
+              />
+            </div>
 
-        <div className="view" hidden={view !== 'kalender'}>
-          <CalendarView {...sharedTaskProps} />
-        </div>
+            <div className="view" hidden={view !== 'kalender'}>
+              <CalendarView {...sharedTaskProps} />
+            </div>
 
-        <div className="view" hidden={view !== 'selesai'}>
-          <CompletedView {...sharedTaskProps} />
-        </div>
+            <div className="view" hidden={view !== 'selesai'}>
+              <CompletedView {...sharedTaskProps} />
+            </div>
+          </>
+        )}
       </main>
     </div>
   )
